@@ -1,0 +1,11 @@
+out/
+Saved/
+__pycache__/
+*.pyc
+.venv/
+.env*
+config.json
+.ipynb_checkpoints/
+*.pem
+*token*.json
+client_secret*.json

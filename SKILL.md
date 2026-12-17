@@ -1,0 +1,121 @@
+---
+name: asset-3d-colab
+description: >-
+  Turns a concept image into a textured 3D game asset for SnowOak using Google Colab (Hi3D
+  geometry refine) plus a texture step (Meshy by default; TRELLIS.2, MV-Adapter or UltraTex as
+  alternatives), bakes the detail and imports it into Unreal. Use when Bruno asks to "gerar um
+  asset 3D", "gerar modelo no Colab", "refinar no Hi3D", "texturizar", compare texture models,
+  or put a generated model in the test map.
+---
+
+# 3D asset from a concept image (Colab + Meshy + Blender + Unreal)
+
+Para revisão perceptiva no SnowOak, siga AGENTS.md e Tools/MediaReview/README.md. Use `--profile materials` para materiais ou `--profile gear` para roupa equipada somente com chave configurada e API ativa. Sem chave, saldo ou acesso, continue pela sessão normal sem repetir o envio. Preserve as verificações e aprovações desta skill.
+
+Bruno's PC (GTX 1070) cannot run these models, so the GPU work runs on Google Colab through the
+`colab` CLI and the rest (Blender bake, Unreal import) runs on the PC.
+
+Working folder, outside the game repo: `C:\SnowOakColab\hi3d\` (`inputs\`, `out\<asset>\`, `ue\`,
+all scripts). Reference result: the elder oak, `out\carvalho_A\`, four texture variants in
+`Map_AnimalTest`.
+
+## Default recipe (Bruno's pick, 2026-12-11)
+
+Meshy 4K texturing by reference image gave the best result of everything tested. Use it unless
+Bruno asks for an alternative.
+
+1. **Concept.** One clean image of the object: plain contrasting background, no ground disc, no
+   loose foliage (background removal eats thin leaves). Meshy `nano-banana-pro` makes or edits one
+   (9 credits). Save to `inputs\<asset>.png`.
+2. **Coarse mesh.** Either a Meshy mesh (best at keeping approved proportions) passed as
+   `--coarse`, or let `hi3d_infer.py` make one with Hunyuan3D-2 mini (prototype only, see licences).
+3. **Hi3D refine on Colab** (L4 is enough): `hi3d_setup.py` then
+   `hi3d_infer.py --image in.png --out DIR [--coarse mesh.glb] --res 1024 [--rembg]`.
+   Output is geometry only, about 1M faces, no UVs. Fresh install about 7 min on L4; 1024 takes
+   2.5 to 8 min, peak 13 to 20 GB. Hi3D sculpts fur and bark into the geometry; 512 is milder.
+4. **Texture with Meshy by image.** Decimate to about 150k faces, upload so Meshy can fetch it,
+   then `meshy_retexture` with `ai_model meshy-7`, 4K PBR, and `multiview_image_urls=[concept]`
+   (10 credits). A text prompt alone drifts from the concept; the image reference is what works.
+5. **Bake the Hi3D detail** onto the textured mesh:
+   `blender -b -P bake_detail.py -- LOW_textured.glb HIGH_refined.glb OUTDIR --ao 0.35`
+   (normal + AO from the 1M mesh, Cycles CPU; writes `baked.glb` and before/after stills).
+6. **Clean up** if needed: `cut_ground.py` (removes a ground disc), `gain_albedo.py IN OUT GAIN`.
+7. **Unreal.** Copy to `ue\SM_<Name>.glb`, then with the editor closed:
+   `UnrealEditor-Cmd.exe SnowOak.uproject -run=pythonscript "-script=C:/SnowOakColab/hi3d/ue/ue_import_oak.py name <Name> place X Y groundZ scale yaw" -unattended -AllowCommandletRendering -nosplash`
+   It imports to `/Game/Characters/<Name>`, turns Nanite off, sets complex-as-simple collision,
+   places the actor in `Map_AnimalTest` and saves the map.
+8. **Show it.** `render_clay.py OUTDIR a.glb b.glb --tex --size 800` for same-light comparisons;
+   `Tools\AnimalTest\capture.ps1 -Name X -From "x,y,z" -At "x,y,z" -Seconds 4 -Wait 8 -Time 0.4`
+   for an in-game shot (`Saved\Gauntlet\animais\X.mp4`).
+
+## Texture alternatives (step 4)
+
+| Option | Licence for a shipped game | Colab | Quality on the oak | Scripts |
+|---|---|---|---|---|
+| **Meshy by image** (default) | OK | none | Best overall, 4K PBR | Meshy connector |
+| **TRELLIS.2** | OK (MIT; nvdiffrast/nvdiffrec have their own terms) | A100 (peak 5 GB, L4 untested) | Sharpest open model; de-lit and dark, apply gain 1.8; hard moss patches | `t2_setup.py`, `t2_run.py`, `t2_texture.py` |
+| **MV-Adapter** | OK (Apache-2.0) | L4, about 2 min, about 1.3 CU a session | Close to Meshy, darker, lighting baked in, a few white specks | `mva_setup.py`, `mva_run.py` |
+| **UltraTex** | **No.** FLUX.2 is non-commercial: quality reference only | A100, 1K views only | Most faithful to the concept, ties with Meshy | `ut_setup.py`, `ut_patch.py`, `ut_run.py`, `ultratex\*.py` |
+| Hunyuan Paint | **No** for a worldwide release (licence excludes EU, UK, South Korea) | L4 | Plain; Bruno found it poor | `hi3d_setup_paint.py`, `hi3d_texture.py` |
+
+When to pick one: TRELLIS.2 or MV-Adapter when Bruno wants no Meshy credits spent on an asset
+that will ship; UltraTex only to see how far fidelity can go.
+
+UltraTex specifics: it takes 6 world-normal renders plus the concept with alpha and returns 6
+albedo views, so it needs our own renderer and projector.
+`ultratex\ut_render_normals.py LOW.glb OUTDIR` (views at 2048), upload `bump_normal_world\` and
+`oak_ref.webp`, `ut_setup.py`, `ut_patch.py` (keeps the text encoder off the GPU), `ut_run.py`
+with `UT_RES=1024`, download `eval_*_result.png`, `ultratex\split_views.py`, then
+`ultratex\ut_project.py LOW.glb VIEWDIR OUT.glb 4096 1` and `swap_albedo.py`.
+1536 and 2048 run out of memory on the A100 40 GB. Open item: try 2K on the Colab G4 (96 GB,
+listed on Bruno's account but had no capacity) or a rented 80 GB card; H100 is refused on his plan.
+Known flaw: black specks where no view sees the surface (root tips).
+
+## Rules that are Bruno's
+
+- **Meshy credits:** show the cost and wait for his yes every time.
+- **Uploading a model to a public host** (Meshy needs a URL): ask per file. He approved Litterbox
+  1 h for the oak only.
+- **Tokens:** never type, write or repeat a token. His Hugging Face read token is in
+  `C:\SnowOakColab\hi3d\hf_token.txt`; never print it, only `colab upload` it to the VM and read it
+  there. Gated repos already accepted on his account: DINOv3, FLUX.2-klein-base-9B, FLUX.2-dev.
+- **Colab:** stop the session as soon as the work ends (`colab stop -s NAME`), and tell him the
+  balance. A100 costs about 9.6 CU/h. Do not touch sessions you did not start.
+- **Order:** install, package the environment to Drive, then generate.
+- **Unreal editor:** the import needs it closed. Ask him, or close it only when he says so, and
+  prefer a normal window close over a kill.
+- **Git:** nothing here is committed unless he asks; `Content/Characters/<Name>` and the map change
+  stay local until then.
+
+## Colab CLI notes
+
+`C:\Users\Bruno\AppData\Local\direnv\bin\colab.exe`. Use PowerShell (Git Bash mangles `/content`
+paths) and set `$env:PYTHONIOENCODING="utf-8"`.
+
+- `new -s NAME --gpu L4|A100`, `exec -s NAME --timeout 0 -f file.py`, `upload`, `download`,
+  `status`, `usage`, `stop`, `restart-kernel`. `upload` needs the remote folder to exist.
+- `exec` often hangs or loses the connection on long runs. Wrap calls in `Start-Job` with
+  `Wait-Job -Timeout`, and start long jobs detached on the VM (`nohup python3 x.py > log 2>&1 &`),
+  then poll the log. The kernel keeps `os.environ` between execs.
+- **Drive packages** (cut reinstall time): `MyDrive/SnowOakColab/trellis2/t2_env_v2.tar.zst`
+  (5.1 GB) and `MyDrive/SnowOakColab/ultratex/ut_env_v1.tar.zst` (3.2 GB). They hold the
+  environment, not the model weights, which re-download in about a minute. Restoring has not been
+  tested yet.
+- **Drive mount** needs Bruno's click on a Google page that opens in the PC browser and expires in
+  about 2 minutes. Start it only when he says he is at the PC; the link cannot be sent to his phone.
+  `colab drivemount -s NAME` waits for Enter on stdin, so pipe a delayed Enter. A mount that fails
+  can leave the kernel stuck: stop your own leftover `colab.exe` processes and `restart-kernel`.
+  Never list his Drive root.
+
+## Install fixes already found
+
+- Hi3D: pin `diffusers==0.31.0` and `huggingface-hub<1`; download weights with `local_dir`.
+- Hunyuan Paint: apt CUDA 12.6 nvcc and dev libs (Colab ships CUDA 13);
+  `torch.backends.cuda.enable_cudnn_sdp(False)`.
+- MV-Adapter (system Python 3.13): `--no-build-isolation` nvdiffrast; `jaxtyping typeguard ninja
+  gltflib`; pymeshlab `Percentage` to `PercentageValue`; `pipe.vae.enable_slicing()`;
+  `birefnet.to(device).float()`.
+- TRELLIS.2: 20 min fresh install on A100; `transformers==4.56.2`; `PYTHONPATH` to the repo;
+  the gated background remover is replaced by open BiRefNet.
+- Unreal: the importer turns Nanite on and the game shows a faceted fallback, so the script turns
+  it off; delete the old asset folder before reimporting or textures are not replaced.
