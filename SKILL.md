@@ -39,6 +39,25 @@ start the task while a required item is missing; say which part is blocked.
 | Meshy | the Meshy connector or `MESHY_API_KEY` is available (never print it) | the user creates a key at meshy.ai and configures it (uses paid credits) |
 | media-review (optional) | skill `media-review` is installed (optional: without its API key, judge the media yourself) | clone brunoniconeves/SnowOak-MediaReview; the key is configured by the user |
 
+### Credentials: where each one goes
+
+**Agent: walk the user through it, step by step, in their language.** Say which file or screen, open it
+for them when you can, and say exactly what to paste and to save. **Never ask them to paste a secret in
+the chat**, never open, print or echo a file that holds one, never put one in a command line, commit or
+log. Check only that it exists (and its size). If a secret shows up in the chat or in git, tell them to
+revoke it and create a new one.
+
+- **Colab:** no file to edit. The user runs `colab usage` and signs in on the Google page that opens. Check: `colab sessions`.
+- **Hugging Face token** (file, outside any git repository): create it at huggingface.co/settings/tokens
+  (type *Read*). Run `New-Item -ItemType Directory -Force "C:\SnowOakColab\hi3d"; notepad "C:\SnowOakColab\hi3d\hf_token.txt"`, the user pastes
+  only the token (one line, no quotes), saves and closes. Check, without reading it:
+  `(Get-Item "C:\SnowOakColab\hi3d\hf_token.txt").Length -gt 10`
+- **Meshy:** preferred is the Meshy connector in the agent's settings (the user signs in there; no file).
+  With an API key instead: the user runs `rundll32 sysdm.cpl,EditEnvironmentVariables`, clicks *New* under
+  user variables, name `MESHY_API_KEY`, pastes the key as value, OK; then restarts the terminal and the
+  agent. Check: `[bool][Environment]::GetEnvironmentVariable('MESHY_API_KEY','User')`
+- **MediaReview OpenAI key (optional):** in their own terminal, at the game root, the user runs `py -3 Tools/MediaReview/vault.py save` and pastes the key only in the hidden prompt. It is stored in the Windows credential vault, not in a file.
+
 ## Default recipe (Bruno's pick, 2026-12-11)
 
 Meshy 4K texturing by reference image gave the best result of everything tested. Use it unless
