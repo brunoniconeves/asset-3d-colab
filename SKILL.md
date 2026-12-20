@@ -19,6 +19,26 @@ Working folder, outside the game repo: `C:\SnowOakColab\hi3d\` (`inputs\`, `out\
 all scripts). Reference result: the elder oak, `out\carvalho_A\`, four texture variants in
 `Map_AnimalTest`.
 
+## Before using: check the environment
+
+**Agent: do this before the first use on a machine, and again when a command is not found.** Check every
+item, show the user what is ready and what is missing (in their language), then guide them through the
+missing ones **one at a time**, re-running the check after each. Ask before installing anything. Logins,
+passwords, keys, licence acceptance and purchases are done by the user; never print a secret. Do not
+start the task while a required item is missing; say which part is blocked.
+
+| Need | Check | If missing |
+|---|---|---|
+| game | the working folder is a SnowOak checkout (`SnowOak.uproject` exists) with the `Tools/` folders the skill names | the user clones the game repository (private; needs access) |
+| py | `py -3 --version` (3.11 or 3.12) | `winget install Python.Python.3.12` |
+| uv | `uv --version` | `powershell -c "irm https://astral.sh/uv/install.ps1 | iex"` |
+| colab | `colab sessions` answers without a login error | `uv tool install google-colab-cli`, then the user runs `colab usage` and signs in; L4 needs a paid Colab plan with compute units |
+| blender | `blender --version`, or the path to `blender.exe` | `winget install BlenderFoundation.Blender` (use the version the project's .blend files were saved with) |
+| unreal | `Engine\Build\BatchFiles\Build.bat` exists under the Unreal folder of the project's engine version | the user installs that version in the Epic Games Launcher |
+| hf | a Hugging Face token file where SKILL.md says (check it exists, never print it) | the user creates a token at huggingface.co/settings/tokens, accepts the model licences and saves it |
+| meshy | the Meshy connector or `MESHY_API_KEY` is available (never print it) | the user creates a key at meshy.ai and configures it (uses paid credits) |
+| review | skill `media-review` is installed (optional: without its API key, judge the media yourself) | clone brunoniconeves/SnowOak-MediaReview; the key is configured by the user |
+
 ## Default recipe (Bruno's pick, 2026-12-11)
 
 Meshy 4K texturing by reference image gave the best result of everything tested. Use it unless

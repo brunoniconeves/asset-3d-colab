@@ -14,3 +14,8 @@ outros agentes que seguem o formato Agent Skills:
 - **Claude Code** lê `.claude/skills/`: copie o `SKILL.md` para `.claude/skills/asset-3d-colab/`. Caminhos como
   `scripts/` citados nele continuam relativos à pasta em `.agents/skills/asset-3d-colab`.
 - **Agente sem suporte a skills:** peça "leia .agents/skills/asset-3d-colab/SKILL.md e siga".
+
+## Dependências
+
+Antes do primeiro uso, o agente confere cada item e guia a instalação do que faltar: veja
+"Before using: check the environment" no [SKILL.md](SKILL.md).
