@@ -3,7 +3,7 @@ name: asset-3d-colab
 description: >-
   Turns a concept image into a textured 3D game asset for SnowOak using Google Colab (Hi3D
   geometry refine) plus a texture step (Meshy by default; TRELLIS.2, MV-Adapter or UltraTex as
-  alternatives), bakes the detail and imports it into Unreal. Use when Bruno asks to "gerar um
+  alternatives), bakes the detail and imports it into Unreal. Use when the user asks to "gerar um
   asset 3D", "gerar modelo no Colab", "refinar no Hi3D", "texturizar", compare texture models,
   or put a generated model in the test map.
 ---
@@ -12,7 +12,7 @@ description: >-
 
 For perceptual review in SnowOak, follow AGENTS.md and Tools/MediaReview/README.md. Use `--profile materials` for materials or `--profile gear` for equipped clothing, only with a configured key and the API active. Without a key, balance or access, carry on in the normal session without resending. Keep this skill's own checks and approvals.
 
-Bruno's PC (GTX 1070) cannot run these models, so the GPU work runs on Google Colab through the
+The user's PC (GTX 1070) cannot run these models, so the GPU work runs on Google Colab through the
 `colab` CLI and the rest (Blender bake, Unreal import) runs on the PC.
 
 Working folder, outside the game repo: `C:\SnowOakColab\hi3d\` (`inputs\`, `out\<asset>\`, `ue\`,
@@ -58,10 +58,10 @@ revoke it and create a new one.
   agent. Check: `[bool][Environment]::GetEnvironmentVariable('MESHY_API_KEY','User')`
 - **MediaReview OpenAI key (optional):** in their own terminal, at the game root, the user runs `py -3 Tools/MediaReview/vault.py save` and pastes the key only in the hidden prompt. It is stored in the Windows credential vault, not in a file.
 
-## Default recipe (Bruno's pick, 2026-12-11)
+## Default recipe (the user's pick, 2026-12-11)
 
 Meshy 4K texturing by reference image gave the best result of everything tested. Use it unless
-Bruno asks for an alternative.
+the user asks for an alternative.
 
 1. **Concept.** One clean image of the object: plain contrasting background, no ground disc, no
    loose foliage (background removal eats thin leaves). Meshy `nano-banana-pro` makes or edits one
@@ -95,9 +95,9 @@ Bruno asks for an alternative.
 | **TRELLIS.2** | OK (MIT; nvdiffrast/nvdiffrec have their own terms) | A100 (peak 5 GB, L4 untested) | Sharpest open model; de-lit and dark, apply gain 1.8; hard moss patches | `t2_setup.py`, `t2_run.py`, `t2_texture.py` |
 | **MV-Adapter** | OK (Apache-2.0) | L4, about 2 min, about 1.3 CU a session | Close to Meshy, darker, lighting baked in, a few white specks | `mva_setup.py`, `mva_run.py` |
 | **UltraTex** | **No.** FLUX.2 is non-commercial: quality reference only | A100, 1K views only | Most faithful to the concept, ties with Meshy | `ut_setup.py`, `ut_patch.py`, `ut_run.py`, `ultratex\*.py` |
-| Hunyuan Paint | **No** for a worldwide release (licence excludes EU, UK, South Korea) | L4 | Plain; Bruno found it poor | `hi3d_setup_paint.py`, `hi3d_texture.py` |
+| Hunyuan Paint | **No** for a worldwide release (licence excludes EU, UK, South Korea) | L4 | Plain; the user found it poor | `hi3d_setup_paint.py`, `hi3d_texture.py` |
 
-When to pick one: TRELLIS.2 or MV-Adapter when Bruno wants no Meshy credits spent on an asset
+When to pick one: TRELLIS.2 or MV-Adapter when the user wants no Meshy credits spent on an asset
 that will ship; UltraTex only to see how far fidelity can go.
 
 UltraTex specifics: it takes 6 world-normal renders plus the concept with alpha and returns 6
@@ -107,30 +107,30 @@ albedo views, so it needs our own renderer and projector.
 with `UT_RES=1024`, download `eval_*_result.png`, `ultratex\split_views.py`, then
 `ultratex\ut_project.py LOW.glb VIEWDIR OUT.glb 4096 1` and `swap_albedo.py`.
 1536 and 2048 run out of memory on the A100 40 GB. Open item: try 2K on the Colab G4 (96 GB,
-listed on Bruno's account but had no capacity) or a rented 80 GB card; H100 is refused on his plan.
+listed on the user's account but had no capacity) or a rented 80 GB card; H100 is refused on their plan.
 Known flaw: black specks where no view sees the surface (root tips).
 
-## Rules that are Bruno's
+## Project rules
 
-- **Meshy credits:** free to use for SnowOak, no yes needed per spend (AGENTS.md, 2026-12-25); tell him the cost
-  afterwards. If the third try of the same asset is still not good, stop and ask him.
-- **Uploading a model to a public host** (Meshy needs a URL): ask per file. He approved Litterbox
+- **Meshy credits:** free to use for SnowOak, no yes needed per spend (AGENTS.md, 2026-12-25); tell them the cost
+  afterwards. If the third try of the same asset is still not good, stop and ask them.
+- **Uploading a model to a public host** (Meshy needs a URL): ask per file. They approved Litterbox
   1 h for the oak only.
-- **Tokens:** never type, write or repeat a token. His Hugging Face read token is in
+- **Tokens:** never type, write or repeat a token. Their Hugging Face read token is in
   `C:\SnowOakColab\hi3d\hf_token.txt`; never print it, only `colab upload` it to the VM and read it
-  there. Gated repos already accepted on his account: DINOv3, FLUX.2-klein-base-9B, FLUX.2-dev.
-- **Colab:** stop the session as soon as the work ends (`colab stop -s NAME`), and tell him the
+  there. Gated repos already accepted on their account: DINOv3, FLUX.2-klein-base-9B, FLUX.2-dev.
+- **Colab:** stop the session as soon as the work ends (`colab stop -s NAME`), and tell them the
   balance. A100 costs about 9.6 CU/h. Do not touch sessions you did not start.
 - **Order:** install, package the environment to Drive, then generate.
 - **Unreal editor:** the import needs it closed. You may close the SnowOak editor or game and open it again without
   asking (AGENTS.md): find its PID and close that one only, by a normal window close first. Respect another
   thread's `Saved/ClaudeEditor.lock` and do not save changes that are not yours.
-- **Git:** nothing here is committed unless he asks; `Content/Characters/<Name>` and the map change
+- **Git:** nothing here is committed unless they ask; `Content/Characters/<Name>` and the map change
   stay local until then.
 
 ## Colab CLI notes
 
-`C:\Users\Bruno\AppData\Local\direnv\bin\colab.exe`. Use PowerShell (Git Bash mangles `/content`
+`$env:LOCALAPPDATA\direnv\bin\colab.exe`. Use PowerShell (Git Bash mangles `/content`
 paths) and set `$env:PYTHONIOENCODING="utf-8"`.
 
 - `new -s NAME --gpu L4|A100`, `exec -s NAME --timeout 0 -f file.py`, `upload`, `download`,
@@ -142,11 +142,11 @@ paths) and set `$env:PYTHONIOENCODING="utf-8"`.
   (5.1 GB) and `MyDrive/SnowOakColab/ultratex/ut_env_v1.tar.zst` (3.2 GB). They hold the
   environment, not the model weights, which re-download in about a minute. Restoring has not been
   tested yet.
-- **Drive mount** needs Bruno's click on a Google page that opens in the PC browser and expires in
-  about 2 minutes. Start it only when he says he is at the PC; the link cannot be sent to his phone.
+- **Drive mount** needs the user's click on a Google page that opens in the PC browser and expires in
+  about 2 minutes. Start it only when they say they are at the PC; the link cannot be sent to their phone.
   `colab drivemount -s NAME` waits for Enter on stdin, so pipe a delayed Enter. A mount that fails
   can leave the kernel stuck: stop your own leftover `colab.exe` processes and `restart-kernel`.
-  Never list his Drive root.
+  Never list their Drive root.
 
 ## Install fixes already found
 
