@@ -112,7 +112,8 @@ Known flaw: black specks where no view sees the surface (root tips).
 
 ## Rules that are Bruno's
 
-- **Meshy credits:** show the cost and wait for his yes every time.
+- **Meshy credits:** free to use for SnowOak, no yes needed per spend (AGENTS.md, 2026-12-25); tell him the cost
+  afterwards. If the third try of the same asset is still not good, stop and ask him.
 - **Uploading a model to a public host** (Meshy needs a URL): ask per file. He approved Litterbox
   1 h for the oak only.
 - **Tokens:** never type, write or repeat a token. His Hugging Face read token is in
@@ -121,8 +122,9 @@ Known flaw: black specks where no view sees the surface (root tips).
 - **Colab:** stop the session as soon as the work ends (`colab stop -s NAME`), and tell him the
   balance. A100 costs about 9.6 CU/h. Do not touch sessions you did not start.
 - **Order:** install, package the environment to Drive, then generate.
-- **Unreal editor:** the import needs it closed. Ask him, or close it only when he says so, and
-  prefer a normal window close over a kill.
+- **Unreal editor:** the import needs it closed. You may close the SnowOak editor or game and open it again without
+  asking (AGENTS.md): find its PID and close that one only, by a normal window close first. Respect another
+  thread's `Saved/ClaudeEditor.lock` and do not save changes that are not yours.
 - **Git:** nothing here is committed unless he asks; `Content/Characters/<Name>` and the map change
   stay local until then.
 
