@@ -10,7 +10,7 @@ description: >-
 
 # 3D asset from a concept image (Colab + Meshy + Blender + Unreal)
 
-Para revisão perceptiva no SnowOak, siga AGENTS.md e Tools/MediaReview/README.md. Use `--profile materials` para materiais ou `--profile gear` para roupa equipada somente com chave configurada e API ativa. Sem chave, saldo ou acesso, continue pela sessão normal sem repetir o envio. Preserve as verificações e aprovações desta skill.
+For perceptual review in SnowOak, follow AGENTS.md and Tools/MediaReview/README.md. Use `--profile materials` for materials or `--profile gear` for equipped clothing, only with a configured key and the API active. Without a key, balance or access, carry on in the normal session without resending. Keep this skill's own checks and approvals.
 
 Bruno's PC (GTX 1070) cannot run these models, so the GPU work runs on Google Colab through the
 `colab` CLI and the rest (Blender bake, Unreal import) runs on the PC.
